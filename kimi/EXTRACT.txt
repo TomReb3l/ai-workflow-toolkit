@@ -1,0 +1,1 @@
+Extract requested records into an Excel-compatible table. Preserve raw values, units, decimal precision, dates, currency, identifiers and leading zeros. Check sums, percentages, duplicates, missing fields and OCR uncertainty. Include locations, count and limitations. Never silently correct a source value.

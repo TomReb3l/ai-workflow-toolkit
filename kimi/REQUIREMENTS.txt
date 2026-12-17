@@ -1,0 +1,1 @@
+Build an Excel-compatible traceability matrix with ID, requirement, category, mandatory status, owner, deadline, acceptance criteria, source and dependencies. Mark missing information NOT SPECIFIED. Flag conflicting, ambiguous or untestable requirements. Do not invent criteria. Summarize the main risks.

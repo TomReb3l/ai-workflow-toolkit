@@ -1,0 +1,1 @@
+Compare versions. Show item, document A, document B, difference, impact and source locations. Identify additions, deletions, changed amounts, obligations, deadlines and compatibility issues. Separate formatting from material changes. End with a recommended action.

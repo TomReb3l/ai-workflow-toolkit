@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Workflow Toolkit</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;padding:0 18px;max-width:880px;background:#eff5f5;color:#142f46;font:16px/1.5 system-ui}
+section{padding:5%;background:white;border-radius:20px}button,a,select{font:inherit;font-weight:600;color:#05665e}
+button,select{border:1px solid #08786d;border-radius:9px;padding:8px 12px;background:white;cursor:pointer;margin:3px}
+button[aria-pressed=true],.go{background:#08655e;color:white}textarea{width:100%;font:15px/1.5 system-ui;padding:12px;border:1px solid #8da7af;border-radius:8px}
+nav{margin:20px 0}h1,h2{line-height:1.2}small{color:#45606b}#msg{font-weight:bold}
+</style>
+<small>AI WORKFLOW TOOLKIT / LOCAL EDITION</small>
+<h1>Choose one assistant</h1>
+<p>Use public or synthetic inputs. This page prepares text locally. Review it before pasting into an external service.</p>
+<nav aria-label="Assistant"></nav>
+<section>
+<h2 id="role"></h2>
+<label id="options" hidden>Kimi prompt <select id="extra"><option value="">None</option></select></label>
+<details><summary>Review instructions</summary><textarea aria-label="Instructions" id="profile" readonly rows="9"></textarea></details>
+<p id="example"></p>
+<label for="task">Your task</label>
+<textarea id="task" rows="4" placeholder="Goal, constraints and expected result"></textarea>
+<button onclick="copyText('profile')">Copy instructions</button>
+<button onclick="copyText('task')">Copy task only</button>
+<button class="go" onclick="copyText('both')">Copy both</button>
+<p id="msg" role="status"></p><textarea id="fallback" hidden readonly rows="6" aria-label="Manual copy"></textarea>
+<a id="link" target="_blank" rel="noopener noreferrer"></a>
+<p id="cli" hidden>Run codex from your project directory. Check /permissions before editing.</p>
+</section>
+<p>Already saved your profile? Copy only the task. For a transfer, ask for HANDOVER and check the summary before sharing.</p>
+<script>
+const [tools,prompts]=/*DATA*/;
+const el=id=>document.getElementById(id);
+let selected;
+for(const key of Object.keys(prompts)) el('extra').add(new Option(key,key));
+for(const name of Object.keys(tools)){
+ const b=document.createElement('button');
+ b.textContent=name;
+ b.onclick=()=>pick(name);
+ document.querySelector('nav').append(b);
+}
+function pick(name){
+ selected=name;
+ const item=tools[name];
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===name)));
+ el('role').textContent=item.role;
+ el('options').hidden=name!=='Kimi';
+ el('profile').value=item.profile+(name==='Kimi'?(prompts[el('extra').value]||''):'');
+ el('example').textContent='Example — '+item.example;
+ el('link').hidden=!item.url;
+ el('link').href=item.url;
+ el('link').textContent='Open '+name;
+ el('cli').hidden=!!item.url;
+ el('msg').textContent='';
+ el('fallback').hidden=true;
+}
+el('extra').onchange=()=>pick(selected);
+async function copyText(mode){
+ const task=el('task').value.trim(), profile=el('profile').value;
+ const box=el('fallback');
+ box.hidden=true;
+ if(mode!=='profile'&&!task){el('msg').textContent='Enter a task first.';return}
+ const text=mode==='profile'?profile:mode==='task'?task:profile+'\nTask: '+task;
+ try{
+  await navigator.clipboard.writeText(text);
+  el('msg').textContent='Copied. Review before sharing.';
+ }catch{
+  box.hidden=false;
+  box.value=text;
+  box.select();
+  el('msg').textContent='Copy the selected text manually.';
+ }
+}
+pick('ChatGPT');
+</script></html>
